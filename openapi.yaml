@@ -1,0 +1,95 @@
+openapi: 3.0.0
+info:
+  title: Weather API
+  description: A simple weather API for GPT actions
+  version: 1.0.0
+servers:
+  - url: http://localhost:3030
+    description: Development server
+paths:
+  /weather:
+    get:
+      summary: Get current weather
+      description: Get the current weather for a specific location
+      operationId: getCurrentWeather
+      parameters:
+        - name: location
+          in: query
+          required: true
+          description: The city and state/country, e.g. San Francisco, CA
+          schema:
+            type: string
+        - name: unit
+          in: query
+          required: false
+          description: The unit of temperature (celsius or fahrenheit)
+          schema:
+            type: string
+            enum: [celsius, fahrenheit]
+            default: fahrenheit
+      responses:
+        '200':
+          description: Current weather information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeatherResponse'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  schemas:
+    WeatherResponse:
+      type: object
+      properties:
+        location:
+          type: string
+          description: The location for which weather was requested
+        temperature:
+          type: number
+          description: The current temperature
+        unit:
+          type: string
+          description: The unit of temperature
+        condition:
+          type: string
+          description: The weather condition (e.g., sunny, cloudy, rainy)
+        humidity:
+          type: number
+          description: The humidity percentage
+        wind_speed:
+          type: number
+          description: The wind speed
+        timestamp:
+          type: string
+          format: date-time
+          description: The timestamp when the weather data was retrieved
+      required:
+        - location
+        - temperature
+        - unit
+        - condition
+        - humidity
+        - wind_speed
+        - timestamp
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+        code:
+          type: string
+          description: Error code
+      required:
+        - error
+        - code
